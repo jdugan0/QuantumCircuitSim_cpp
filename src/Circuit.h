@@ -18,7 +18,7 @@ struct RunResult {
 };
 using Op = std::variant<Gate, Measure>;
 struct Circuit {
-  Eigen::VectorXcd initalState{};
+  Eigen::VectorXcd initialState{};
   std::vector<Op> ops{};
   void addWire(const Vec2 &w);
   void addWire(const std::vector<Vec2> &w);

@@ -7,4 +7,9 @@ void printState(const Eigen::VectorXcd &state) {
 int main() {
   // Add your circuit here:
   printf("Result: %d\n", Examples::DeutschExample().measurements[0]);
+  Circuit c{};
+  c.addWire(std::vector<Vec2>{ZERO, ONE});
+  c.addOp(Gate{Gates::H, 0});
+  c.addOp(Gate{Gates::X, 1, {0}});
+  printState(c.compute().state);
 }

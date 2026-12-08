@@ -1,10 +1,10 @@
 #include "Circuit.h"
 void Circuit::addWire(const Vec2 &w) {
-  if (initalState.size() == 0) {
-    initalState = w;
+  if (initialState.size() == 0) {
+    initialState = w;
     return;
   }
-  initalState = Eigen::kroneckerProduct(w, initalState).eval();
+  initialState = Eigen::kroneckerProduct(w, initialState).eval();
 }
 void Circuit::addWire(const Vec2 &w, int amount) {
   for (int i = 0; i < amount; i++) {
@@ -24,7 +24,7 @@ void Circuit::addOp(const std::vector<Op> &op) {
 }
 
 RunResult Circuit::compute() {
-  Eigen::VectorXcd state = initalState;
+  Eigen::VectorXcd state = initialState;
   std::vector<int> measurements{};
   size_t count = state.size();
   for (size_t i = 0; i < ops.size(); i++) {
@@ -33,13 +33,13 @@ RunResult Circuit::compute() {
       const Gate &gate = std::get<Gate>(op);
       int target = gate.target;
       // iterate over all pairs of qbits
-      for (int p = 0; p < count >> 1; p++) {
+      for (size_t p = 0; p < count >> 1; p++) {
         size_t mask = (size_t(1) << target) - 1;     // ones in bits 0..target-1
         size_t j0 = ((p & ~mask) << 1) | (p & mask); // bit target = 0
         size_t j1 = j0 | (size_t(1) << target);      // bit target = 1
         bool skip = false;
         for (size_t t = 0; t < gate.controls.size(); t++) {
-          if (((1 << gate.controls[t]) & j0) == 0) {
+          if (((size_t(1) << gate.controls[t]) & j0) == 0) {
             skip = true;
             break;
           }
